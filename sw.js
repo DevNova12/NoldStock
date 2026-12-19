@@ -1,6 +1,6 @@
 // Service Worker: App-Dateien offline verfügbar machen
 // Eigene Dateien: erst Netz (damit Updates sofort ankommen), sonst Speicher.
-const CACHE = 'noldstock-v3';
+const CACHE = 'noldstock-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
