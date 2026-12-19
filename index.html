@@ -37,10 +37,23 @@ main{padding:8px 20px;max-width:640px;margin:0 auto}
 </style>
 <header>
   <div><small id="hello">Zuhause</small><h1>Noldstock</h1></div>
-  <button class="icon-btn" id="btn-scan" aria-label="Barcode scannen">
-    <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>
+  <button class="scanbtn" id="btn-scan" aria-label="Barcode scannen">
+    <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>Scannen
   </button>
 </header>
+<style>
+.scanbtn{display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:0 16px;height:46px;font:700 15px Inter,sans-serif;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 18px rgba(14,165,233,.3)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.quick button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:18px;padding:16px 10px;font:700 15px Inter,sans-serif;background:var(--card);color:var(--ink);box-shadow:var(--shadow);min-height:58px}
+.quick button.main{background:var(--ink);color:var(--bg)}
+.buy{border:0;border-radius:14px;padding:12px 16px;font:700 14px Inter,sans-serif;background:var(--okbg);color:var(--ok);min-height:44px;flex:none}
+.stepper{display:flex;gap:6px}
+.stepper button{width:50px;flex:none;border:0;border-radius:14px;background:var(--bg);color:var(--ink);display:grid;place-items:center}
+.sheet .stepper input{text-align:center;font-weight:800;flex:1;min-width:0;width:auto}
+.dchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dchips button{border:0;border-radius:999px;padding:9px 14px;font:600 13px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+.qty button{width:38px;height:38px}
+</style>
 <input type="file" id="scan-file" accept="image/*" capture="environment" hidden>
 
 <main>
@@ -72,6 +85,10 @@ h2.sec small{font-size:12px;color:var(--mute);font-weight:500}
 .bar .n{width:30px;text-align:right;font-weight:700}
 </style>
 <div class="hero" id="hero"></div>
+<div class="quick">
+  <button class="main" id="q-scan"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>Barcode scannen</button>
+  <button id="q-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Produkt eintippen</button>
+</div>
 <div class="tiles" id="tiles"></div>
 <h2 class="sec">Bald nachkaufen</h2>
 <div id="dash-low"></div>
@@ -121,7 +138,8 @@ h2.sec small{font-size:12px;color:var(--mute);font-weight:500}
 
 <!-- ===== Einkauf ===== -->
 <section class="view" id="view-shop">
-<h2 class="sec" style="margin-top:12px">Einkaufsliste <small>Bestand ≤ Mindestbestand</small></h2>
+<h2 class="sec" style="margin-top:12px">Einkaufsliste</h2>
+<p style="color:var(--mute);font-size:13px;margin:-4px 0 12px">Hier stehen alle Produkte, die fast leer sind. Mit „Gekauft“ füllst du den Bestand wieder auf.</p>
 <div id="shop"></div>
 <h2 class="sec" style="margin-top:28px">Sicherung</h2>
 <div class="card">
@@ -170,11 +188,15 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:14px
     <label for="i-name">Name</label>
     <input id="i-name" placeholder="z. B. Nudeln">
     <div class="row">
-      <div><label for="i-qty">Menge (Stück)</label><input id="i-qty" type="number" inputmode="numeric" min="0" value="1"></div>
-      <div><label for="i-min">Mindestbestand</label><input id="i-min" type="number" inputmode="numeric" min="0" value="1"></div>
+      <div><label for="i-qty">Wie viele hast du?</label>
+        <div class="stepper"><button data-step="i-qty" data-d="-1" aria-label="weniger"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input id="i-qty" type="number" inputmode="numeric" min="0" value="1"><button data-step="i-qty" data-d="1" aria-label="mehr"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+      <div><label for="i-min">Warnen ab (Stück)</label>
+        <div class="stepper"><button data-step="i-min" data-d="-1" aria-label="weniger"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input id="i-min" type="number" inputmode="numeric" min="0" value="1"><button data-step="i-min" data-d="1" aria-label="mehr"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
     </div>
+    <div class="hint">Du wirst gewarnt, wenn der Bestand diese Zahl erreicht oder darunter fällt.</div>
     <label for="i-exp">Ablaufdatum (optional)</label>
     <input id="i-exp" type="date">
+    <div class="dchips"><button data-days="7">+1 Woche</button><button data-days="30">+1 Monat</button><button data-days="90">+3 Monate</button><button data-days="0">Kein Datum</button></div>
     <div class="row">
       <div><label for="i-cat">Kategorie</label>
         <select id="i-cat"><option>Grundnahrung</option><option>Konserven</option><option>Milchprodukte</option><option>Obst und Gemüse</option><option>Fleisch und Fisch</option><option>Getränke</option><option>Snacks</option><option>Sonstiges</option></select></div>
@@ -240,10 +262,20 @@ const ICON_PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 // Text sicher machen, bevor er in HTML kommt
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function toast(msg){
-  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600);
+function toast(msg, undoFn){
+  const t = $('toast'); t.textContent = msg;
+  if(undoFn){
+    const b = document.createElement('button');
+    b.textContent = 'Rückgängig';
+    b.style.cssText = 'margin-left:12px;border:0;background:none;color:#6ee7b7;font:700 15px Inter,sans-serif;padding:4px 0';
+    b.addEventListener('click', () => { t.style.display = 'none'; undoFn(); });
+    t.appendChild(b);
+  }
+  t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', undoFn ? 6000 : 2600);
 }
+// Datum als TT.MM. anzeigen
+function fmtDate(s){ const [y,m,d] = s.split('-'); return d + '.' + m + '.'; }
 
 // Tage bis zum Ablauf (negativ = schon abgelaufen, null = kein Datum)
 function daysLeft(dateStr){
@@ -272,7 +304,12 @@ function itemRow(it, withButtons){
   const right = withButtons
     ? `<div class="qty"><button data-act="minus" data-id="${esc(it.id)}" aria-label="weniger">${ICON_MINUS}</button><span>${esc(it.qty)}</span><button data-act="plus" data-id="${esc(it.id)}" aria-label="mehr">${ICON_PLUS}</button></div>`
     : '';
-  return `<div class="item ${cls}" data-edit="${esc(it.id)}"><div class="dot">${esc(it.qty)}</div><div class="info"><div class="name">${esc(it.name)}</div><div class="meta">${badges}${esc(it.place)} · min. ${esc(it.min)}</div><div class="meter"><i style="width:${pct}%"></i></div></div>${right}</div>`;
+  return `<div class="item ${cls}" data-edit="${esc(it.id)}"><div class="dot">${esc(it.qty)}</div><div class="info"><div class="name">${esc(it.name)}</div><div class="meta">${badges}${esc(it.place)} · warnt ab ${esc(it.min)}${it.expiry ? ' · bis ' + esc(fmtDate(it.expiry)) : ''}</div><div class="meter"><i style="width:${pct}%"></i></div></div>${right}</div>`;
+}
+
+function shopRow(it){
+  const need = Math.max(1, it.min * 2 - it.qty);
+  return `<div class="item low" data-edit="${esc(it.id)}"><div class="dot">${esc(it.qty)}</div><div class="info"><div class="name">${esc(it.name)}</div><div class="meta">Noch ${esc(it.qty)} da · kaufe ca. ${need}</div></div><button class="buy" data-act="buy" data-id="${esc(it.id)}" data-n="${need}">Gekauft</button></div>`;
 }
 
 function render(){
@@ -296,7 +333,7 @@ function render(){
     `<div class="tile"><div class="ic">${icBox}</div><b>${items.length}</b><span>Produkte</span></div>` +
     `<div class="tile ${low.length?'warn':''}"><div class="ic">${icLow}</div><b>${low.length}</b><span>Niedrig</span></div>` +
     `<div class="tile ${soon.length?'bad':''}"><div class="ic">${icClock}</div><b>${soon.length}</b><span>Läuft ab</span></div>`;
-  $('dash-low').innerHTML = low.length ? low.slice(0,6).map(i => itemRow(i,false)).join('') : '<div class="empty">Alles ausreichend vorrätig.</div>';
+  $('dash-low').innerHTML = low.length ? low.slice(0,6).map(i => itemRow(i,false)).join('') : '<div class="empty">' + (items.length ? 'Alles ausreichend vorrätig.' : 'Noch leer. Tippe oben auf „Barcode scannen“ oder „Produkt eintippen“.') + '</div>';
   $('dash-exp').innerHTML = soon.length ? soon.slice(0,6).map(i => itemRow(i,false)).join('') : '<div class="empty">Nichts läuft in den nächsten 7 Tagen ab.</div>';
 
   // Dashboard: Balken pro Kategorie (Summe der Stückzahlen)
@@ -312,7 +349,7 @@ function render(){
   $('list').innerHTML = shown.length ? shown.map(i => itemRow(i,true)).join('') : '<div class="empty">Keine Produkte. Tippe auf das Plus.</div>';
 
   // Einkaufsliste
-  $('shop').innerHTML = low.length ? low.map(i => itemRow(i,true)).join('') : '<div class="empty">Nichts zu kaufen.</div>';
+  $('shop').innerHTML = low.length ? low.map(shopRow).join('') : '<div class="empty">Nichts zu kaufen.</div>';
 }
 
 // ====== Tabs und Filter ======
@@ -369,18 +406,18 @@ $('form-save').addEventListener('click', async () => {
 
 $('form-del').addEventListener('click', async () => {
   if(!editId) return;
-  try{ await col.doc(editId).delete(); closeForm(); toast('Gelöscht'); }catch(e){ toast('Löschen hat nicht geklappt.'); }
+  try{ const backup = items.find(i => i.id === editId); await col.doc(editId).delete(); closeForm(); toast('Produkt gelöscht', async () => { const {id, ...rest} = backup; await col.add(rest); }); }catch(e){ toast('Löschen hat nicht geklappt.'); }
 });
 
 // ====== Klicks in den Listen (Antippen = bearbeiten, +/− = Menge ändern) ======
 async function changeQty(id, delta){
   const it = items.find(i => i.id === id); if(!it) return;
   const qty = Math.max(0, it.qty + delta);
-  try{ await col.doc(id).update({qty}); }catch(e){ toast('Änderung hat nicht geklappt.'); }
+  try{ await col.doc(id).update({qty}); if(delta < 0 && qty <= it.min) toast(it.name + ' steht jetzt auf der Einkaufsliste'); }catch(e){ toast('Änderung hat nicht geklappt.'); }
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest('button[data-act]');
-  if(btn){ changeQty(btn.dataset.id, btn.dataset.act === 'plus' ? 1 : -1); return; }
+  if(btn){ const d = btn.dataset.act === 'buy' ? Number(btn.dataset.n) : (btn.dataset.act === 'plus' ? 1 : -1); changeQty(btn.dataset.id, d); if(btn.dataset.act === 'buy') toast('Bestand aufgefüllt'); return; }
   const row = e.target.closest('[data-edit]');
   if(row){ const it = items.find(i => i.id === row.dataset.edit); if(it) openForm(it); }
 });
@@ -441,6 +478,23 @@ async function openCam(){
   }
 }
 $('btn-scan').addEventListener('click', openCam);
+$('q-scan').addEventListener('click', openCam);
+$('q-add').addEventListener('click', () => openForm(null));
+
+// Plus/Minus im Formular
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-step]');
+  if(s){ const inp = $(s.dataset.step); inp.value = Math.max(0, (parseInt(inp.value) || 0) + Number(s.dataset.d)); return; }
+  const d = e.target.closest('[data-days]');
+  if(d){
+    const n = Number(d.dataset.days);
+    if(n === 0){ $('i-exp').value = ''; return; }
+    const t = new Date(); t.setDate(t.getDate() + n);
+    $('i-exp').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  }
+});
+// Enter im Namensfeld speichert
+$('i-name').addEventListener('keydown', e => { if(e.key === 'Enter') $('form-save').click(); });
 $('cam-close').addEventListener('click', stopCam);
 $('cam-photo').addEventListener('click', () => { stopCam(); $('scan-file').click(); });
 
